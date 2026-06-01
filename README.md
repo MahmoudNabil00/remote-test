@@ -1,59 +1,112 @@
-# RemotePractice
+# Practice — Module Federation Remote
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.26.
+Angular 19 micro-frontend remote for **ProjectFlow**. Exposes federated routes consumed by the shell via `loadRemoteModule` from `@angular-architects/module-federation`.
 
-## Development server
+## Federation contract
 
-To start a local development server, run:
+| Field | Value |
+|-------|--------|
+| Container `name` | `practice` |
+| `exposedModule` | `./Routes` |
+| Export | `routes` (`Routes`) |
+| `type` | `'module'` |
+| Dev `remoteEntry` | `http://localhost:4205/remoteEntry.js` |
+| Prod `remoteEntry` | `https://your-practice.netlify.app/remoteEntry.js` |
+| Shell route segment | `practice` (e.g. `/practice/list`) |
+| Display title | Practice |
 
-```bash
-ng serve
+## Host registration (ProjectFlow shell)
+
+Register this remote in the shell’s MF config (do not change the shell from this repo):
+
+```typescript
+loadRemoteModule({
+  type: 'module',
+  remoteEntry: 'http://localhost:4205/remoteEntry.js', // prod: https://your-practice.netlify.app/remoteEntry.js
+  exposedModule: './Routes',
+}).then((m) => m.routes);
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Development
 
 ```bash
-ng generate component component-name
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+- Remote only: http://localhost:4205/list
+- With shell: run ProjectFlow on http://localhost:4200 and open http://localhost:4200/practice/list
+
+## Build & deploy (Netlify)
+
+### 1. Push this repo to GitHub (or GitLab / Bitbucket)
 
 ```bash
-ng generate --help
+git add .
+git commit -m "Prepare practice remote for Netlify"
+git push origin main
 ```
 
-## Building
+### 2. Create the Netlify site
 
-To build the project run:
+**Option A — Netlify UI (recommended)**
+
+1. Go to [https://app.netlify.com](https://app.netlify.com) → **Add new site** → **Import an existing project**.
+2. Connect your Git provider and select this repository.
+3. Netlify reads `netlify.toml` automatically:
+   - **Build command:** `npm ci && npm run build`
+   - **Publish directory:** `dist/remote-practice`
+4. Click **Deploy site**.
+
+**Option B — Netlify CLI**
 
 ```bash
-ng build
+npm install -g netlify-cli
+netlify login
+netlify init          # link folder to a new or existing site
+netlify deploy --prod # build + publish
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+### 3. Verify the remote entry
 
-## Running unit tests
+After deploy, open (replace with your site name):
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+`https://<your-site>.netlify.app/remoteEntry.js`
+
+You should see JavaScript (not HTML). CORS headers are set in `netlify.toml` so the shell on another domain can load it.
+
+Optional: rename the site under **Site configuration → Domain management** (e.g. `practice-remote.netlify.app`).
+
+### 4. Point the ProjectFlow shell at production
+
+In the **host** app only, set the production `remoteEntry` to your Netlify URL:
+
+```typescript
+loadRemoteModule({
+  type: 'module',
+  remoteEntry: 'https://<your-site>.netlify.app/remoteEntry.js',
+  exposedModule: './Routes',
+}).then((m) => m.routes);
+```
+
+Use env-specific config in the shell (dev: `http://localhost:4205/remoteEntry.js`, prod: Netlify URL). Rebuild and redeploy the **shell** after changing that URL.
+
+### 5. Local production check (before Netlify)
 
 ```bash
-ng test
+npm run build
+npx serve dist/remote-practice -l 4205
 ```
 
-## Running end-to-end tests
+Then open `http://localhost:4205/remoteEntry.js` and test the shell against that URL.
 
-For end-to-end (e2e) testing, run:
+### Build output
 
-```bash
-ng e2e
-```
+`dist/remote-practice/` includes `remoteEntry.js` and hashed chunks. Do not deploy only `remoteEntry.js` — deploy the whole folder (Netlify publish dir above).
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Stack
 
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Angular ^19.2
+- `@angular-architects/module-federation` ^19
+- `ngx-build-plus` ^19
+- Webpack Module Federation (not Native Federation)

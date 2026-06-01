@@ -1,1 +1,39 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --practice-font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --practice-bg: #f4f7fb;
+  --practice-text: #0f172a;
+  --practice-muted: #64748b;
+  --practice-border: #e2e8f0;
+  --practice-surface: #ffffff;
+  --practice-surface-hover: #f1f5f9;
+  --practice-sidebar-bg: #ffffff;
+  --practice-accent: #0d9488;
+  --practice-accent-dark: #0f766e;
+  --practice-accent-soft: #ccfbf1;
+  --practice-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+  --practice-shadow-hover: 0 8px 24px rgb(15 23 42 / 0.08);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--practice-font);
+  background: var(--practice-bg);
+  color: var(--practice-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+app-root {
+  display: block;
+  min-height: 100%;
+}

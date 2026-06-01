@@ -1,0 +1,59 @@
+@use './practice-page';
+
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 1rem;
+}
+
+.schedule-day {
+  padding: 1rem;
+  border-radius: 0.85rem;
+  background: var(--practice-surface);
+  border: 1px solid var(--practice-border);
+  box-shadow: var(--practice-shadow);
+
+  h3 {
+    margin: 0 0 0.75rem;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--practice-accent-dark);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: 0.5rem;
+    background: var(--practice-bg);
+    border: 1px dashed var(--practice-border);
+
+    &.is-filled {
+      border-style: solid;
+      background: var(--practice-accent-soft);
+      border-color: transparent;
+    }
+  }
+}
+
+.schedule-time {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--practice-muted);
+}
+
+.schedule-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+}

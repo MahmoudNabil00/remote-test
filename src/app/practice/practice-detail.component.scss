@@ -1,0 +1,66 @@
+@use './practice-page';
+
+.detail-back {
+  margin-bottom: 1rem;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.detail-panel {
+  padding: 1.1rem 1.2rem;
+  border-radius: 0.85rem;
+  background: var(--practice-surface);
+  border: 1px solid var(--practice-border);
+  box-shadow: var(--practice-shadow);
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--practice-muted);
+  }
+
+  p {
+    margin: 0;
+    line-height: 1.55;
+    font-size: 0.9rem;
+  }
+
+  &--wide {
+    grid-column: 1 / -1;
+
+    @media (min-width: 640px) {
+      grid-column: span 2;
+    }
+  }
+}
+
+.detail-panel dl {
+  margin: 0;
+}
+
+.detail-panel dt {
+  font-size: 0.75rem;
+  color: var(--practice-muted);
+  margin-bottom: 0.2rem;
+}
+
+.detail-panel dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.detail-empty {
+  color: var(--practice-muted);
+}
